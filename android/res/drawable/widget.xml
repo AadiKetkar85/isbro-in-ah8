@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The whole area first: Android clips the widget to the first layer. -->
+  <item><shape><solid android:color="#00000000" /></shape></item>
+  <item android:left="6dp" android:right="6dp" android:top="0dp" android:bottom="0dp"><shape><solid android:color="#0b0f33" /></shape></item>
+  <item android:left="0dp" android:right="0dp" android:top="6dp" android:bottom="6dp"><shape><solid android:color="#0b0f33" /></shape></item>
+  <item android:left="7dp" android:right="7dp" android:top="3dp" android:bottom="3dp"><shape><solid android:color="#3fa9e0" /></shape></item>
+  <item android:left="3dp" android:right="3dp" android:top="7dp" android:bottom="7dp"><shape><solid android:color="#3fa9e0" /></shape></item>
+  <item android:left="10dp" android:right="10dp" android:top="8dp" android:bottom="8dp"><shape><solid android:color="#0b0f33" /></shape></item>
+  <item android:left="8dp" android:right="8dp" android:top="10dp" android:bottom="10dp"><shape><solid android:color="#0b0f33" /></shape></item>
+  <item android:left="10dp" android:right="10dp" android:top="10dp" android:bottom="10dp"><shape><solid android:color="#2b3192" /></shape></item>
+  <item android:left="10dp" android:right="10dp" android:top="10dp" android:bottom="10dp"><shape><solid android:color="#2b3192" /></shape></item>
+</layer-list>

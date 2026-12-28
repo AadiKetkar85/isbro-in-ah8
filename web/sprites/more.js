@@ -1,0 +1,2 @@
+// more scenes for the same places, and their frames per second.
+Object.assign(SPRITES, {"ah8-2": 6, "ah8-3": 4, "ah8-4": 7, "home-2": 3, "home-3": 4, "home-4": 4, "bdome-2": 3, "bdome-3": 5, "nab-2": 3, "nab-3": 4, "dspine-2": 5, "dspine-3": 4, "library-2": 5, "library-3": 4, "mess-2": 4, "mess-3": 5, "mess-4": 4, "shops-2": 3, "shops-3": 6, "sac-2": 9, "sac-3": 6, "basketball-2": 6, "basketball-3": 6, "cricket-2": 7, "cricket-3": 5, "football-2": 6, "football-3": 9, "walk-2": 8, "walk-3": 6, "confused-2": 3})

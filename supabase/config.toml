@@ -1,0 +1,8 @@
+project_id = "isbro-in-ah8"
+
+# Both functions check their own password in code, so the platform's JWT check is off.
+[functions.ingest]
+verify_jwt = false
+
+[functions.status]
+verify_jwt = false

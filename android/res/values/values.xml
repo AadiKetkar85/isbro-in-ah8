@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="frame">#3fa9e0</color>
+  <color name="opening">#101a55</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/opening</item>
+    <item name="android:statusBarColor">@color/frame</item>
+    <item name="android:navigationBarColor">@color/frame</item>
+  </style>
+</resources>

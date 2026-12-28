@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later draw their own opening screen: the whole screen in the icon's navy, with Lil Bro on it. -->
+<resources>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/opening</item>
+    <item name="android:statusBarColor">@color/frame</item>
+    <item name="android:navigationBarColor">@color/frame</item>
+    <item name="android:windowSplashScreenBackground">@color/opening</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/opening</item>
+  </style>
+</resources>

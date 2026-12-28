@@ -1,0 +1,162 @@
+{
+ "yoyo": {
+  "say": "Walk the dog",
+  "speed": 8
+ },
+ "backflip": {
+  "say": "Backflip!",
+  "speed": 9
+ },
+ "hanging": {
+  "say": "Just hanging",
+  "speed": 4
+ },
+ "butterfly": {
+  "say": "Nobody move",
+  "speed": 5
+ },
+ "juggle": {
+  "say": "Totally under control",
+  "speed": 8
+ },
+ "plant": {
+  "say": "Grow, little guy",
+  "speed": 4
+ },
+ "gum": {
+  "say": "Pop!",
+  "speed": 5
+ },
+ "skate": {
+  "say": "Skate or sleep",
+  "speed": 8
+ },
+ "ducks": {
+  "say": "My children",
+  "speed": 6
+ },
+ "cat": {
+  "say": "Meow?",
+  "speed": 4
+ },
+ "kite": {
+  "say": "Higher! Higher!",
+  "speed": 5
+ },
+ "rope": {
+  "say": "Cardio, once",
+  "speed": 9
+ },
+ "hula": {
+  "say": "Hula hero",
+  "speed": 8
+ },
+ "snow": {
+  "say": "Snow in Goa?!",
+  "speed": 4
+ },
+ "box": {
+  "say": "Nobody is here",
+  "speed": 4
+ },
+ "selfie": {
+  "say": "Say paneer!",
+  "speed": 5
+ },
+ "rabbit": {
+  "say": "Ta-da!",
+  "speed": 5
+ },
+ "trampoline": {
+  "say": "Boing. Boing.",
+  "speed": 9
+ },
+ "balloons": {
+  "say": "Bye bye",
+  "speed": 4
+ },
+ "rocket": {
+  "say": "To the mess!",
+  "speed": 9
+ },
+ "moonwalk": {
+  "say": "Smooth.",
+  "speed": 7
+ },
+ "weights": {
+  "say": "Very heavy",
+  "speed": 4
+ },
+ "castle": {
+  "say": "My castle!",
+  "speed": 4
+ },
+ "fishing": {
+  "say": "Big catch",
+  "speed": 4
+ },
+ "swing": {
+  "say": "Wheeeee",
+  "speed": 8
+ },
+ "coconut": {
+  "say": "Bonk.",
+  "speed": 5
+ },
+ "crab": {
+  "say": "Crab dance",
+  "speed": 7
+ },
+ "painter": {
+  "say": "Modern art",
+  "speed": 4
+ },
+ "dj": {
+  "say": "Drop the beat",
+  "speed": 7
+ },
+ "sneeze": {
+  "say": "Achoo!",
+  "speed": 5
+ },
+ "burrito": {
+  "say": "Burrito mode",
+  "speed": 5
+ },
+ "cloud": {
+  "say": "My own cloud",
+  "speed": 5
+ },
+ "wall": {
+  "say": "Sticky hands",
+  "speed": 5
+ },
+ "icecream": {
+  "say": "One more scoop",
+  "speed": 4
+ },
+ "pigeon": {
+  "say": "New friend",
+  "speed": 4
+ },
+ "robot": {
+  "say": "Beep boop",
+  "speed": 5
+ },
+ "disguise": {
+  "say": "Nobody knows me",
+  "speed": 4
+ },
+ "star": {
+  "say": "Caught a star",
+  "speed": 5
+ },
+ "king": {
+  "say": "King of AH8",
+  "speed": 4
+ },
+ "plane": {
+  "say": "It came back",
+  "speed": 6
+ }
+}

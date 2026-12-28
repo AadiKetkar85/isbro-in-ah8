@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#3fa9e0">
+<title>Is Bro in AH8?</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Is Bro in AH8?">
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<div class="device">
+  <header class="plate"><h1 id="headline">Finding him</h1></header>
+  <main class="screen" id="screen" aria-label="Campus map">
+    <div class="world" id="world"><canvas id="map"></canvas><div id="pins"></div></div>
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+    <div class="ruler top" aria-hidden="true"></div><div class="ruler side" aria-hidden="true"></div>
+    <div class="banner" id="banner" hidden>
+      <i class="sprite mini" id="mini" aria-hidden="true"></i>
+      <p id="banner-text"></p>
+    </div>
+    <button class="cam" id="cam" aria-label="Close the scene" hidden><i class="sprite" id="scene" aria-hidden="true"></i></button>
+    <canvas class="radar" id="radar" width="48" height="48" aria-hidden="true"></canvas>
+    <button class="demo" id="demo" hidden>Demo. Tap to exit</button>
+    <p class="credit">© OpenStreetMap contributors</p>
+    <form class="crt" id="gate" hidden>
+      <i class="impact" aria-hidden="true"></i><i class="sling" aria-hidden="true"></i>
+      <label for="passcode">Group passcode</label>
+      <input id="passcode" type="password" autocomplete="current-password" required>
+      <button class="enter">Open tracker</button>
+      <button class="enter second" id="tutorial" type="button">Tutorial</button>
+      <p id="gate-error" role="alert"></p>
+      <a class="skip" id="get-app" href="isbro.apk" download hidden>Get the Android app</a>
+    </form>
+    <button class="crt" id="crt" aria-label="Skip loading">
+      <i class="impact"></i><i class="sling"></i>
+      <span class="boot" id="boot"></span>
+      <span class="blocks" id="blocks" aria-hidden="true"></span>
+      <span class="skip">Tap to skip</span>
+    </button>
+    <section class="crt ask" id="install" role="dialog" aria-label="Get the app" hidden>
+      <i class="impact" aria-hidden="true"></i><i class="sling" aria-hidden="true"></i>
+      <h2 id="install-head"></h2>
+      <p id="install-text" aria-live="polite"></p>
+      <a class="enter" id="install-get" href="isbro.apk" download></a>
+      <button class="skip" id="install-skip">Use the website instead</button>
+    </section>
+    <p class="toast" id="toast" aria-live="polite" hidden></p>
+    <section class="tip" id="tip" role="dialog" aria-label="Demo" hidden>
+      <p id="tip-text" aria-live="polite"></p>
+      <button class="enter" id="tip-next"></button><button id="tip-skip">Skip</button>
+    </section>
+    <section class="crt" id="meet" role="dialog" aria-label="Introduction" hidden>
+      <i class="impact" aria-hidden="true"></i><i class="sling" aria-hidden="true"></i>
+      <div id="meet-text" aria-live="polite"></div>
+      <button class="enter" id="meet-next"></button>
+      <button class="skip" id="meet-skip">Skip</button>
+    </section>
+    <section class="crt ask" id="ask" role="dialog" aria-label="Alerts" hidden>
+      <i class="sprite" id="ask-pic" aria-hidden="true"></i>
+      <h2 id="ask-head">Tell me when he's near</h2>
+      <p id="ask-text" aria-live="polite"></p>
+      <div class="rows" id="ask-rows" hidden>
+        <button id="row-news" aria-pressed="false"><b>AH8 news</b><span>When he reaches or leaves AH8</span></button>
+        <button id="row-near" aria-pressed="false"><b>Near me</b><span>When he is within about 100 m</span></button>
+        <button id="row-widget" class="add" hidden><b>Home screen widget</b><span>Lil Bro, showing where he is</span></button>
+      </div>
+      <button class="enter" id="ask-yes"></button>
+      <button class="skip" id="ask-no"></button>
+    </section>
+  </main>
+  <div class="lcd"><span id="lcd-label">Last seen</span><strong id="lcd">--:--</strong></div>
+  <footer class="deck">
+  <button class="pod" id="find" aria-label="Find him on the map and enlarge the scene" aria-expanded="false"><i class="sprite" id="pod" aria-hidden="true"></i></button>
+  <div class="keys" role="group" aria-label="Map and alerts">
+    <button data-kind="food" aria-pressed="true" aria-label="Food places"></button>
+    <button data-kind="ball" aria-pressed="true" aria-label="Sports places"></button>
+    <button id="near" aria-pressed="false" aria-label="Alerts"></button>
+    <button id="where" aria-pressed="false" aria-label="Your location" hidden></button>
+    <a id="hq" href="me.html" hidden>Bro HQ</a>
+    <button id="get" class="wide" hidden>Get the app</button>
+  </div>
+  </footer>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="config.js"></script>
+<script src="campus-map.js"></script>
+<script src="sprites/sprites.js"></script>
+<script src="sprites/more.js"></script>
+<script src="sprites/duo.js"></script>
+<script src="near.js"></script>
+<script src="tracker.js"></script>
+</body>
+</html>

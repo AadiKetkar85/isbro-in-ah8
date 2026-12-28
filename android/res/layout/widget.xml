@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The id and clipToOutline tell Android 12 and later not to round the pixel frame. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:clipToOutline="true"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget" android:padding="10dp">
+  <ViewFlipper android:id="@+id/sky" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="140" />
+  <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/head" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:background="@drawable/widget_head" android:paddingHorizontal="6dp" android:paddingVertical="3dp" android:scaleType="fitCenter" />
+    <ViewFlipper android:id="@+id/him" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3.6"
+        android:layout_marginTop="4dp" android:autoStart="true" android:flipInterval="200" />
+    <ImageView android:id="@+id/say" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.9" android:layout_margin="3dp"
+        android:background="@drawable/widget_say" android:paddingHorizontal="6dp" android:paddingTop="3dp" android:paddingBottom="5dp" android:scaleType="fitCenter" android:visibility="gone" />
+  </LinearLayout>
+</FrameLayout>

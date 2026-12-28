@@ -1,0 +1,176 @@
+@font-face { font-family: Bitcount; src: url(fonts/bitcount.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Zen Dots'; src: url(fonts/zen-dots.woff2) format('woff2'); font-display: swap; }
+:root {
+  --ink: #0b0f33; --deep: #0c0c65; --frame: #3fa9e0; --frame-hi: #9be4fa; --frame-lo: #1f6fb5;
+  --coral: #ff6f5e; --magenta: #ff07e8; --cyan: #00e1ff; --mint: #a8ece0;
+  --notch: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: var(--frame-lo); overflow: hidden; }
+body { font: 1.125rem/1.15 Bitcount, ui-monospace, monospace; color: var(--ink); }
+canvas { image-rendering: pixelated; display: block; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* One row of eight frames. */
+.sprite { display: block; width: 120px; height: 150px; background-size: 800% 100%; image-rendering: pixelated; animation: play var(--time, 2s) steps(8) infinite; }
+@keyframes play { to { background-position-x: 114.2857%; } }
+
+.device {
+  position: relative; height: 100dvh; max-width: 75rem; margin: 0 auto; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: var(--frame); box-shadow: inset 4px 0 var(--frame-hi), inset -4px 0 var(--frame-lo);
+}
+.plate { display: flex; justify-content: center; padding: 8px 0; }
+.plate h1 {
+  font: 400 clamp(1.05rem, 5.2vw, 1.75rem)/1 'Zen Dots', sans-serif; text-transform: uppercase; color: #fff; background: var(--deep);
+  padding: 12px 20px; clip-path: var(--notch); text-shadow: 2px 0 var(--magenta), -2px 0 var(--cyan);
+}
+.screen {
+  position: relative; overflow: hidden; background: var(--deep); touch-action: none; min-height: 0; cursor: grab;
+  outline: 4px solid var(--ink); box-shadow: 0 0 0 8px var(--frame-lo);
+}
+.screen:active { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; will-change: transform; }
+.world canvas { transform-origin: 0 0; will-change: transform; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ruler { position: absolute; pointer-events: none; opacity: .55; }
+.ruler.top { inset: 8px 12px auto; height: 10px; border-top: 2px solid var(--mint); background: repeating-linear-gradient(90deg, var(--mint) 0 2px, transparent 2px 14px); }
+.ruler.side { inset: 12px auto 12px 8px; width: 10px; border-left: 2px solid var(--mint); background: repeating-linear-gradient(var(--mint) 0 2px, transparent 2px 14px); }
+
+.pin { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px; display: grid; place-items: center; }
+.pin span { position: absolute; top: 40px; }
+.tag, .pin span {
+  white-space: nowrap; color: var(--mint); font-size: 1rem; pointer-events: none;
+  text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink), -2px -2px var(--ink);
+}
+.tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.tag, .pin span { transition: opacity .15s; }
+.him canvas { grid-area: 1 / 1; }
+.him .mini { position: absolute; left: -12px; bottom: 2px; }
+.him { width: 68px; height: 68px; margin: -34px; z-index: 3; pointer-events: none; }
+/* The friend's own dot. */
+.me { width: 34px; height: 34px; margin: -17px; z-index: 2; pointer-events: none; } .me span { top: 34px; }
+.far .pin span, .far .tag { opacity: 0; } .pin.here { display: none; }
+.pin.pop canvas { animation: pop .3s steps(4) backwards; animation-delay: var(--d, 0s); }
+@keyframes pop { from { transform: scale(0) } 75% { transform: scale(1.25) } }
+
+.banner { position: absolute; z-index: 5; left: 50%; top: 64px; width: 15rem; margin-left: -7.5rem; animation: drop .45s steps(6); }
+.sprite.mini { width: 92px; height: 88px; }
+.banner .mini { margin: 0 auto; }
+.banner p {
+  background: linear-gradient(#ffc4b8 0 6px, var(--coral) 6px calc(100% - 6px), #d9493f calc(100% - 6px)); clip-path: var(--notch);
+  text-align: center; padding: 14px 12px; font-size: 1.25rem; white-space: pre-line; text-transform: uppercase;
+}
+@keyframes drop { from { transform: translateY(-240px) } 80% { transform: translateY(12px) } }
+.radar { position: absolute; right: 12px; bottom: 28px; width: 96px; height: 96px; pointer-events: none; }
+.demo { position: absolute; z-index: 6; right: 8px; bottom: 132px; height: 44px; padding: 0 12px; color: var(--ink); background: #ffed38; clip-path: var(--notch); }
+.credit { position: absolute; right: 8px; bottom: 6px; font: .6875rem/1 system-ui, sans-serif; color: #dbe6ff; pointer-events: none; }
+
+.lcd {
+  position: absolute; z-index: 6; right: 0; top: calc(64px + env(safe-area-inset-top)); padding: 8px 10px; clip-path: var(--notch);
+  background: linear-gradient(#c9d8c8 0 4px, #7f9f98 4px calc(100% - 4px), #48645f calc(100% - 4px)); display: grid; gap: 4px; font-size: .9375rem;
+}
+.lcd strong { font-weight: 400; font-size: 1.375rem; background: #0f5a3a; color: #7dffb0; padding: 5px 8px; text-align: center; }
+/* The console under the map, as on the film's tracker: him in his window, then four icon keys. toast() says what a key did. */
+.deck { position: relative; z-index: 6; display: flex; align-items: flex-end; gap: 12px; margin-top: 12px; padding-top: 10px; animation: rise .35s steps(7); }
+.device:has(.crt:not([hidden])) .deck { display: none; }   /* the start screens use the whole height */
+@keyframes rise { from { transform: translateY(100%) } }
+.keys { flex: 1; min-width: 0; max-width: 40rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.keys a { grid-column: span 2; color: var(--ink); text-decoration: none; }
+.keys button, .keys a {
+  --lip: 6px; position: relative; height: 50px; padding: 0 0 var(--lip); display: grid; place-items: center;
+  clip-path: var(--notch); background: linear-gradient(#fff 0 4px, #ffc9c6 4px calc(100% - var(--lip)), #e08a86 calc(100% - var(--lip)));
+}
+.keys button[aria-pressed=false] { background: linear-gradient(#7ba4cc 0 4px, #5b86b0 4px calc(100% - var(--lip)), #3c6490 calc(100% - var(--lip))); }
+.keys button[aria-pressed=false]::after { content: ''; position: absolute; top: calc(50% - 5px); left: calc(50% - 20px); width: 40px; height: 4px; background: var(--ink); rotate: -35deg; }
+.keys .wide { grid-column: span 2; font-size: 1.125rem; }
+.keys button:active { --lip: 2px; padding-top: 4px; }
+.keys button:nth-child(odd):has(+ [hidden]) { grid-column: span 2; }
+.toast { position: absolute; z-index: 5; left: 50%; bottom: 72px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: 10px 14px; color: #fff; background: var(--deep); box-shadow: inset 0 0 0 3px var(--frame-hi); clip-path: var(--notch); text-align: center; pointer-events: none; animation: pop .2s steps(4); }
+
+.pod { flex: none; margin: -58px 0 0; padding: 4px; background: #bfeefc; clip-path: var(--notch); }
+.pod:active { transform: translateY(3px); }
+.cam { position: absolute; z-index: 7; left: 50%; top: 50%; translate: -50% -50%; padding: 8px; background: #bfeefc; clip-path: var(--notch); animation: pop .25s steps(4); }
+.cam .sprite { width: 240px; height: 300px; }
+
+.crt {
+  position: absolute; inset: 0; z-index: 8; width: 100%; display: flex; flex-direction: column; align-items: center; color: #9ff3ff; cursor: pointer;
+  background: repeating-linear-gradient(#0000 0 3px, #0004 3px 4px), radial-gradient(#30363b, #14181c);
+}
+/* Both of them in a skit, drawn by art/duo.py, art/duo_more.py and art/sling.py and played by tracker.js. --k is one drawn pixel. */
+.crt { --k: 2px; overflow: hidden; }
+.sling { flex: none; width: calc(112 * var(--k)); height: calc(104 * var(--k)); background: url(sprites/sling.png) 0 0 / 2400% 100%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) { .sling:not([data-skit]) { visibility: hidden; } }   /* no hit pose before the first skit has loaded */
+/* Speed lines across the whole screen for two frames when a hit lands. At most one flash a skit, well under the safe limit of three a second. */
+.impact { position: absolute; z-index: -1; width: max(200vw, 200vh); aspect-ratio: 1; translate: -50% -50%; background: url(sprites/impact.png) 0 0 / 200% 100%; image-rendering: pixelated; opacity: 0; }
+/* The introduction. --hit is the moment the character lands: the name slams in then, and the stats fill up after it. */
+#meet { cursor: default; } #meet-text { width: min(20rem, 86%); margin-top: 16px; text-align: center; }
+#meet h2 { font: 400 1.5rem/1.1 'Zen Dots', sans-serif; text-transform: uppercase; color: #fff; text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan); animation: slam .25s var(--hit) steps(5) backwards; }
+#meet p { margin-top: 8px; font-size: 1.25rem; animation: show .01s calc(var(--hit) + .3s) backwards; }
+#meet dl { margin-top: 14px; display: grid; grid-template-columns: 1fr 120px; gap: 8px 12px; align-items: center; text-align: left; color: #fff; animation: show .01s calc(var(--hit) + .5s) backwards; }
+#meet dd { margin: 0; height: 14px; background: repeating-linear-gradient(90deg, #0000 0 10px, #14181c 10px 12px), linear-gradient(var(--bar), var(--bar)) 0 0 / calc(var(--n) * 12px) 100% no-repeat, #33414c; animation: fill .5s calc(var(--hit) + .6s + var(--i) * .25s) steps(10) backwards; }
+#meet .enter { flex: none; margin-top: 20px; }
+@keyframes slam { from { transform: scale(4); opacity: 0 } }
+@keyframes show { from { opacity: 0 } }
+@keyframes fill { from { background-size: auto, 0 100%, auto } }
+.ask { cursor: default; padding: 20px; } .ask .sprite, .ask .enter { flex: none; } .ask a.enter { display: grid; place-items: center; text-decoration: none; }
+.ask h2 { margin-top: 14px; font: 400 1.25rem/1.2 'Zen Dots', sans-serif; color: #fff; text-align: center; }
+.tip { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 68px; max-width: 26rem; padding: 14px 16px 16px; color: #fff; background: #0c0c65; box-shadow: inset 0 0 0 4px var(--frame-hi); clip-path: var(--notch); animation: pop .25s steps(4); }
+.tip p { font-size: 1.125rem; line-height: 1.25; } .tip .enter { min-width: 7rem; } #tip-skip { height: 48px; margin-left: 8px; padding: 0 12px; color: #c4ccd2; }
+.look { animation: look .8s steps(2) infinite; } @keyframes look { 50% { filter: brightness(1.5) drop-shadow(0 0 0 #ffed38) drop-shadow(0 0 6px #ffed38); } }
+.ask p { max-width: 22rem; margin-top: 10px; font-size: 1.25rem; line-height: 1.25; text-align: center; white-space: pre-line; color: #e6f7ff; }
+#gate:has(input:focus) .impact { display: none; }        /* no flashing while typing */
+#ask { overflow: hidden auto; } #ask h2, #ask p, #ask .skip { flex: none; }
+@media (max-height: 42rem) { #ask:has(.rows:not([hidden])) .sprite { display: none; } }
+.rows { flex: none; width: min(20rem, 100%); margin-top: 16px; display: grid; gap: 10px; }
+.rows button { position: relative; padding: 12px 72px 16px 16px; text-align: left; color: var(--ink); clip-path: var(--notch); background: linear-gradient(#fff 0 4px, #ffc9c6 4px calc(100% - 6px), #e08a86 calc(100% - 6px)); }
+.rows b, .rows span { display: block; } .rows b { font-weight: 400; font-size: 1.25rem; }
+.rows button::after { content: 'ON'; position: absolute; right: 16px; top: calc(50% - 3px); translate: 0 -50%; font-size: 1.25rem; }
+.rows button[aria-pressed=false] { background: linear-gradient(#a9c9e6 0 4px, #86adcf 4px calc(100% - 6px), #3c6490 calc(100% - 6px)); } .rows button[aria-pressed=false]::after { content: 'OFF'; }
+.rows .add::after { content: 'ADD'; } .rows [hidden] { display: none; }
+.boot { margin-top: 20px; min-height: 3.6em; white-space: pre-line; text-align: center; font-size: 1.25rem; }
+.crt label { margin: 24px 0 8px; font-size: 1.25rem; }
+.crt input { font: 1.25rem Bitcount, monospace; width: min(16rem, 80%); height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: #0f5a3a; color: #7dffb0; text-align: center; }
+.enter { margin-top: 12px; min-width: 10rem; height: 48px; padding: 0 16px; color: var(--ink); clip-path: var(--notch); background: linear-gradient(#ffc4b8 0 6px, var(--coral) 6px calc(100% - 6px), #d9493f calc(100% - 6px)); }
+#gate { cursor: default; } #gate-error { margin-top: 12px; padding: 0 16px; color: #ffb3a8; text-align: center; }
+.blocks { display: flex; gap: 4px; align-items: flex-end; height: 20px; margin-top: 12px; }
+.blocks i { width: 10px; height: 6px; background: var(--cyan); }
+.second { background: linear-gradient(#a9c9e6 0 4px, #86adcf 4px calc(100% - 6px), #3c6490 calc(100% - 6px)); }
+#get-app { text-decoration: underline; text-underline-offset: 4px; } #gate:has(input:focus) #get-app { display: none; }
+.skip { margin-top: auto; padding: 20px; color: #c4ccd2; }
+.glitch .world { animation: jolt .42s steps(1); }
+@keyframes jolt { 0% { filter: hue-rotate(120deg); margin-left: 14px } 35% { filter: none; margin-left: -10px } 70% { filter: hue-rotate(-60deg); margin-left: 6px } }
+
+/* Bro's setup screen. */
+.setup { cursor: default; padding: 16px 20px; overflow-y: auto; position: relative; }
+.setup .sprite { flex: none; } #text { max-width: 26rem; margin: 12px 0 4px; color: #e6f7ff; font-size: 1.25rem; line-height: 1.25; }
+#text h2 { font: 400 1.25rem/1.2 'Zen Dots', sans-serif; color: #fff; text-align: center; } #text p, #text ol { margin-top: 10px; } #text ol { padding-left: 1.4em; } #text li { margin-top: 6px; }
+#text b { font-weight: 400; color: #ffed38; } #state { color: #7dffb0; }
+.setup .enter { flex: none; display: grid; place-items: center; min-width: 14rem; text-decoration: none; font-size: 1.25rem; }
+.setup .quiet { background: #5b86b0; color: #fff; }
+
+/* Bro's own page. */
+.his { display: block; padding: 0 16px; touch-action: pan-y; text-align: left; color: #e6f7ff; font-size: 1.125rem; line-height: 1.25; }
+.his section { max-width: 26rem; margin: 0 auto; padding: 18px 0; } .his #mine > section + section { border-top: 4px dotted #4d5a63; }
+.his h2 { font: 400 1.125rem/1.2 'Zen Dots', sans-serif; color: #fff; } .his p { margin-top: 8px; } .his b { font-weight: 400; } .his #tip b { color: #ffed38; }
+.his .seen { display: flex; gap: 16px; align-items: center; } .his .seen .sprite { width: 96px; height: 120px; } .his .now { font-size: 1.5rem; line-height: 1.1; color: #ffed38; }
+.his .enter { width: 100%; margin-top: 14px; }
+.his .pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.his .pick button { min-height: 56px; padding: 4px 4px 8px; color: var(--ink); line-height: 1.05; clip-path: var(--notch); background: linear-gradient(#fff 0 4px, #ffc9c6 4px calc(100% - 6px), #e08a86 calc(100% - 6px)); }
+.his dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin-top: 12px; } .his dd { margin: 0; text-align: right; color: #7dffb0; } .his .line { margin-top: 14px; color: #ffed38; }
+.his .rows { width: auto; } .his .rows button { color: var(--ink); }
+.his .last { text-align: center; } .his .last .skip { display: block; margin: 0 auto; padding: 18px; } .his #sure { margin-top: 16px; }
+.his #shut { padding-top: 22vh; text-align: center; } .his #shut label { display: block; } .his #shut input { display: block; margin: 0 auto; width: 100%; }
+.his .toast { position: fixed; bottom: 32px; margin: 0; }
+
+@media (min-width: 48rem) {
+  .plate { padding: 12px 0; } .banner { top: 24px; }
+  .device { padding-left: 24px; padding-right: 24px; }
+  .keys { grid-template-columns: repeat(4, 1fr); } .lcd { right: 8px; top: 20px; }
+}
+@media (min-width: 23rem) and (min-height: 42rem) { .crt { --k: 3px; } }
+@media (max-height: 40rem) { .radar { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }

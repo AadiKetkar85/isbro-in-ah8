@@ -1,0 +1,14 @@
+{
+  "name": "Is Bro in AH8?",
+  "short_name": "Is Bro in AH8?",
+  "id": "/tracker.html",
+  "start_url": "/tracker.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101a55",
+  "theme_color": "#101a55",
+  "icons": [
+    { "src": "icon-opening.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-round.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

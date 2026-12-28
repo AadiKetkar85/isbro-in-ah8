@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#3fa9e0">
+<title>Bro's side</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bro HQ">
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<div class="device">
+  <header class="plate"><h1 id="title">Bro HQ</h1></header>
+  <main class="screen crt setup his">
+    <section id="shut" hidden>
+      <h2 id="shut-head"></h2>
+      <p id="shut-text" role="alert"></p>
+      <form id="enter" hidden>
+        <label for="code">Paste your private link or code</label>
+        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <button class="enter">Open</button>
+      </form>
+      <button class="enter" id="retry" hidden>Try again</button>
+    </section>
+    <div id="mine" hidden>
+      <section class="seen">
+        <i class="sprite" id="pic" aria-hidden="true"></i>
+        <div><h2>The group sees</h2><p class="now" id="now" aria-live="polite"></p><p id="ago"></p></div>
+      </section>
+      <section>
+        <h2>Ghost mode</h2>
+        <p id="ghost-text"></p>
+        <div class="pick" id="hide">
+          <button data-hide="hour">1 hour</button><button data-hide="morning">Until 7 AM</button><button data-hide="ever">Until I'm back</button>
+        </div>
+        <button class="enter" id="show" hidden>Show me again</button>
+      </section>
+      <section>
+        <h2>Your AH8 record</h2>
+        <dl id="stats"></dl>
+        <p class="line" id="line"></p>
+      </section>
+      <section class="rows">
+        <button id="home" aria-pressed="false"><b>My building on the map</b><span>The group can see where it is</span></button>
+      </section>
+      <section id="tip" hidden>
+        <h2>Make it an app</h2>
+        <p>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+      </section>
+      <section class="last">
+        <a class="enter" href="tracker.html">Open the map</a>
+        <button class="skip" id="delete">Delete my history</button>
+        <div id="sure" hidden>
+          <p>This deletes every AH8 visit and your record above, for everyone. It can't be undone.</p>
+          <button class="enter" id="sure-yes">Delete it all</button><button class="skip" id="sure-no">Keep it</button>
+        </div>
+      </section>
+    </div>
+    <p class="toast" id="toast" role="status" hidden></p>
+  </main>
+</div>
+<script src="config.js"></script>
+<script src="sprites/sprites.js"></script>
+<script src="me.js"></script>
+</body>
+</html>
