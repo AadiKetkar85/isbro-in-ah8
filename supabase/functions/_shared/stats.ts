@@ -1,7 +1,7 @@
 import type { Visit } from './store.ts'
 
 const DAY = 86400, IST = 5.5 * 3600, GAP = 15 * 60
-export interface Stats { nights: number; streak: number; best: number; visits: number; longest_s: number; total_s: number }
+export interface Stats { nights: number; month: number; streak: number; best: number; visits: number; longest_s: number; total_s: number }
 
 /** A night counts when he was in AH8 from 2 to 5 AM in India. Gaps under 15 minutes don't matter. */
 export function statsOf(visits: Visit[], now: number): Stats {
@@ -16,9 +16,10 @@ export function statsOf(visits: Visit[], now: number): Stats {
   }
   const run = (d: number) => { let n = 0; while (nights.has(d - n)) n++; return n }
   const lastNight = Math.floor((now + IST - 5 * 3600) / DAY)   // the latest night that is over
+  const monthOf = (d: number) => new Date(d * DAY * 1000).toISOString().slice(0, 7), today = monthOf(Math.floor((now + IST) / DAY))
   const long = stays.map(([from, to]) => Math.round(to - from))
   return {
-    nights: nights.size, streak: run(lastNight), best: Math.max(0, ...[...nights].map(run)),
+    nights: nights.size, month: [...nights].filter((d) => monthOf(d) === today).length, streak: run(lastNight), best: Math.max(0, ...[...nights].map(run)),
     visits: stays.length, longest_s: Math.max(0, ...long), total_s: long.reduce((sum, s) => sum + s, 0),
   }
 }

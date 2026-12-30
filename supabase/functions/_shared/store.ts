@@ -3,7 +3,7 @@ import type { Change, State } from './reducer.ts'
 export interface Visit { entered_at: string; left_at: string | null }
 /** ghost: hide until a time, or for good. show: come back. expire: come back if the time is over. */
 export type HisChange =
-  | { what: 'ghost'; until: number | null } | { what: 'show' } | { what: 'expire' } | { what: 'home'; yes: boolean } | { what: 'delete' }
+  | { what: 'ghost'; until: number | null } | { what: 'show' } | { what: 'expire' } | { what: 'home' | 'card'; yes: boolean } | { what: 'delete' }
 export interface Store {
   read(): Promise<State>
   /** False when someone else saved first. Throws when the write failed. */
@@ -32,6 +32,7 @@ export function rowToState(r: Row): State {
     ghost: r.ghost as boolean,
     ghostUntil: seconds(r.ghost_until),
     showHome: r.show_home as boolean,
+    showCard: r.show_card === true,
     version: r.version as number,
   }
 }

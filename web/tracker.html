@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#3fa9e0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'self' https://*.supabase.co https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#d8572f">
 <title>Is Bro in AH8?</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="app.webmanifest">
@@ -20,7 +20,6 @@
   <main class="screen" id="screen" aria-label="Campus map">
     <div class="world" id="world"><canvas id="map"></canvas><div id="pins"></div></div>
     <canvas class="fx" id="fx" aria-hidden="true"></canvas>
-    <div class="ruler top" aria-hidden="true"></div><div class="ruler side" aria-hidden="true"></div>
     <div class="banner" id="banner" hidden>
       <i class="sprite mini" id="mini" aria-hidden="true"></i>
       <p id="banner-text"></p>
@@ -28,7 +27,7 @@
     <button class="cam" id="cam" aria-label="Close the scene" hidden><i class="sprite" id="scene" aria-hidden="true"></i></button>
     <canvas class="radar" id="radar" width="48" height="48" aria-hidden="true"></canvas>
     <button class="demo" id="demo" hidden>Demo. Tap to exit</button>
-    <p class="credit">© OpenStreetMap contributors</p>
+    <p class="credit">© OpenStreetMap contributors<br>Cats: CAT-ALOGUE<br>Weather: Open-Meteo</p>
     <form class="crt" id="gate" hidden>
       <i class="impact" aria-hidden="true"></i><i class="sling" aria-hidden="true"></i>
       <label for="passcode">Group passcode</label>
@@ -74,13 +73,22 @@
       <button class="enter" id="ask-yes"></button>
       <button class="skip" id="ask-no"></button>
     </section>
+    <section class="crt ask" id="card" role="dialog" aria-label="Report card" hidden>
+      <div class="report">
+        <h2>Big Bro</h2>
+        <div class="top"><i class="sprite" id="card-pic" aria-hidden="true"></i><p id="card-main" aria-live="polite"></p></div>
+        <dl id="card-stats"></dl>
+        <ul id="card-badges"></ul>
+      </div>
+      <button class="enter" id="card-close">Close</button>
+    </section>
   </main>
   <div class="lcd"><span id="lcd-label">Last seen</span><strong id="lcd">--:--</strong></div>
   <footer class="deck">
   <button class="pod" id="find" aria-label="Find him on the map and enlarge the scene" aria-expanded="false"><i class="sprite" id="pod" aria-hidden="true"></i></button>
   <div class="keys" role="group" aria-label="Map and alerts">
-    <button data-kind="food" aria-pressed="true" aria-label="Food places"></button>
-    <button data-kind="ball" aria-pressed="true" aria-label="Sports places"></button>
+    <button id="record" aria-label="Report card"></button>
+    <button id="sound" aria-pressed="false" aria-label="Sound"></button>
     <button id="near" aria-pressed="false" aria-label="Alerts"></button>
     <button id="where" aria-pressed="false" aria-label="Your location" hidden></button>
     <a id="hq" href="me.html" hidden>Bro HQ</a>
@@ -95,6 +103,12 @@
 <script src="sprites/more.js"></script>
 <script src="sprites/duo.js"></script>
 <script src="near.js"></script>
+<script src="sky.js"></script>
+<script src="cats.js"></script>
+<script src="sound.js"></script>
+<script src="sprites/acts.js"></script>
+<script src="stage.js"></script>
 <script src="tracker.js"></script>
+<script src="card.js"></script>
 </body>
 </html>

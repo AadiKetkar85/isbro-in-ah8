@@ -75,6 +75,19 @@ test('his switches: his building, and deleting everything', async () => {
   await report(AH8, now - 60); assert.equal((await group()).state, 'waiting', 'an old report brings nothing back')
   now += 5; await report(AH8); assert.equal((await group()).ah8_visits.length, 1)
 })
+test('his report card: nobody sees it until he shares it, and never in Ghost mode', async () => {
+  const card = async (code = env.STATUS_PASSCODE) => (await handleStatus(new Request('http://x/?card=1', { headers: { 'x-passcode': code } }), deps)).json()
+  await report(AH8)
+  assert.deepEqual(await card(), { card: null }, 'off to begin with')
+  assert.equal((await his({ what: 'card', yes: true })).show_card, true)
+  assert.deepEqual((await card()).card, { nights: 0, month: 0, streak: 0, best: 0, visits: 1, longest_s: 0 })
+  assert.deepEqual(await card('wrong'), { error: 'passcode' })
+  await his({ what: 'ghost', until: null }); assert.deepEqual(await card(), { card: null })
+  await his({ what: 'show' }); assert.equal((await card()).card.visits, 1)
+  await his({ what: 'delete' }); assert.equal((await card()).card.visits, 0)
+  await his({ what: 'card', yes: false }); assert.deepEqual(await card(), { card: null })
+  assert.equal((await his({ what: 'card' })).status, 400)
+})
 test('his switches: nonsense changes nothing', async () => {
   await report(AH8)
   for (const bad of [null, 1, {}, { what: 'x' }, { what: 'expire' }, { what: 'home' }, { what: 'ghost' }, { what: 'ghost', until: now }, { what: 'ghost', until: '9' }, { what: 'ghost', until: now + 8 * 24 * HOUR }]) {
@@ -88,8 +101,9 @@ test('stats: nights from 2 to 5 AM in India, streaks, short gaps', () => {
     v('2027-01-31T23:00', '2027-02-01T08:00'), v('2027-02-01T22:00', '2027-02-02T03:00'), v('2027-02-02T03:10', '2027-02-02T09:00'),
     v('2027-02-03T01:59', '2027-02-03T04:59'), v('2027-02-04T02:01', '2027-02-04T10:00'), v('2027-02-05T01:00', null),
   ], at('2027-02-05T06:00'))
+  assert.equal(s.month, 3); assert.equal(statsOf([v('2027-01-31T01:00', '2027-01-31T10:00'), v('2027-02-01T01:00', '2027-02-01T10:00')], at('2027-02-05T06:00')).month, 1, 'only this month')
   assert.deepEqual([s.nights, s.streak, s.best, s.visits, s.longest_s], [3, 1, 2, 5, 11 * HOUR])
   assert.equal(statsOf([v('2027-02-04T01:00', '2027-02-04T10:00')], at('2027-02-05T04:00')).streak, 1, 'tonight is not over yet')
   assert.equal(statsOf([v('2027-02-04T01:00', '2027-02-04T10:00')], at('2027-02-05T05:01')).streak, 0)
-  assert.deepEqual(statsOf([], T), { nights: 0, streak: 0, best: 0, visits: 0, longest_s: 0, total_s: 0 })
+  assert.deepEqual(statsOf([], T), { nights: 0, month: 0, streak: 0, best: 0, visits: 0, longest_s: 0, total_s: 0 })
 })

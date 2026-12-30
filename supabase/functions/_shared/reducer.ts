@@ -20,6 +20,7 @@ export interface State {
   ghost: boolean
   ghostUntil: number | null
   showHome: boolean
+  showCard: boolean
   version: number
 }
 
@@ -31,7 +32,7 @@ export interface Change { state: State; visitEntered: number | null; visitLeft: 
 
 export const EMPTY: State = {
   label: null, hotspot: null, dot: null, distanceKm: null, since: null, seenAt: null, evidenceAt: null, outsideSince: null,
-  crossedZone: null, crossedEvent: null, crossedAt: null, ghost: false, ghostUntil: null, showHome: false, version: 0,
+  crossedZone: null, crossedEvent: null, crossedAt: null, ghost: false, ghostUntil: null, showHome: false, showCard: false, version: 0,
 }
 
 const labelOf = (zone: Zone): Label => (zone === 'ah8' ? 'at_ah8' : zone === 'home' ? 'at_home' : 'on_campus')

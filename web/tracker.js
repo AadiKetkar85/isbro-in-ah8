@@ -21,6 +21,8 @@ function playSmall(name) { small = name; document.querySelectorAll('.mini').forE
 /** Starts all his animations on the same beat, so the small one mirrors the big one. */
 const inStep = () => document.querySelectorAll('.sprite').forEach((el) => el.getAnimations().forEach((a) => { a.startTime = 0 }))
 const ICONS = {
+  card: ['XXXXXXXXX', 'X.......X', 'X.X.XXX.X', 'XXXX....X', 'X.X.XXX.X', 'X.......X', 'XXXXXXXXX'],
+  sound: ['...X.....', '..XX..X..', 'XXXX.X.X.', 'XXXX...X.', 'XXXX.X.X.', '..XX..X..', '...X.....'],
   bed: ['.........', 'X........', 'X.XX.....', 'X.XXXXXXX', 'XXXXXXXXX', 'X.......X', 'X.......X'],
   food: ['..X..X...', '...X..X..', '..X..X...', '.........', 'XXXXXXXXX', '.XXXXXXX.', '..XXXXX..'],
   home: ['....X....', '...XXX...', '..XXXXX..', '.XXXXXXX.', '..XX.XX..', '..XX.XX..', '..XX.XX..'],
@@ -55,7 +57,12 @@ function coin(fill, light, icon) {
 }
 
 /* ---------- The campus, redrawn as pixels ---------- */
-const M = 1.25 // metres per pixel
+const M = 1 // metres per pixel
+const PAINT = { k: '#1f4a2c', g: '#3f8f3c', l: '#7fc95a', d: '#2f7136', t: '#a8693a', T: '#6e3f2a', s: '#4f9a3f', p: '#f0509a', P: '#b52f74', y: '#ffe27a', r: '#d8412f', b: '#2b56c4', w: '#fffaf0', o: '#3a2430', c: '#8fdcd2' }
+const PALM = ['...kk.kk...', '.kllgkllgk.', 'klggglggglk', 'kgkdglgdkgk', 'kk.kgtgk.kk', 'kg.kdtdk.gk', '.k..kt..k..', '.....t.....', '.....tT....', '....tT.....', '....tT.....', '...sTTss...']
+const TREE = ['...kkkkk...', '.kkllllgkk.', '.klllggggk.', 'kllgggglggk', 'klggglggggk', 'kgglggggddk', 'kggggggdddk', '.kdgggdddk.', '..kkdddkk..', '....kTk....', '...sTTss...']
+const FLOWERS = ['.p...p.', 'pyp.pyp', '.P.p.P.', '..pyp..', 's..P..s']
+const BOAT = ['......o.......', '......ow......', '......oww.....', '......owww....', '......o.......', 'oo....o.....oo', 'orrrrrrrrrrrro', '.obbbbbbbbbbo.', '..owwwwwwwwo..', '.cccccccccccc.']
 const W = Math.ceil(CAMPUS.w / M), H = Math.ceil(CAMPUS.h / M)
 function drawMap() {
   const work = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = work.getContext('2d', { willReadFrequently: true })
@@ -66,36 +73,125 @@ function drawMap() {
     const a = g.getImageData(0, 0, W, H).data
     return (i) => a[i * 4 + 3] > 110
   }
-  const land = mask(CAMPUS.land), shore = mask(CAMPUS.land, 3), green = mask(CAMPUS.green), water = mask(CAMPUS.water)
-  const roadEdge = mask(CAMPUS.roads, 10), road = mask(CAMPUS.roads, 7), laneEdge = mask(CAMPUS.lanes, 6), lane = mask(CAMPUS.lanes, 4), foot = mask(CAMPUS.paths, 1)
+  const land = mask(CAMPUS.land), beach = mask(CAMPUS.land, 19), foam = mask(CAMPUS.land, 24), shallow = mask(CAMPUS.land, 54)
+  const green = mask(CAMPUS.green), water = mask(CAMPUS.water)
+  const roadEdge = mask(CAMPUS.roads, 14), road = mask(CAMPUS.roads, 10), laneEdge = mask(CAMPUS.lanes, 9), lane = mask(CAMPUS.lanes, 7), foot = mask(CAMPUS.paths, 3)
   const built = mask(CAMPUS.buildings), ah8 = mask(CAMPUS.ah8)
-  const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16))
+  // Each building's number, so its walls are one colour all the way round.
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.scale(1 / M, 1 / M)
+  CAMPUS.buildings.split('M').slice(1).forEach((d, i) => { g.fillStyle = `rgb(${(i % 4) * 60 + 30},0,0)`; g.fill(new Path2D('M' + d)) })
+  const number = g.getImageData(0, 0, W, H).data
   const C = Object.fromEntries(Object.entries({
-    sea: '#0c0c65', dot: '#15157c', shore: '#5fe3d6', land: '#3238a3', speck: '#3a41b2', green: '#24598f', tree: '#3b8f9c', water: '#12127a',
-    edge: '#3a9fb4', road: '#0f1062', foot: '#4a55c4', roof: '#454ec4', line: '#58c4cf', wall: '#1b1f74', hot: '#ff6f5e', hotLine: '#ffd0c4', hotWall: '#9c2f3a',
-  }).map(([k, v]) => [k, rgb(v)]))
-  const img = new ImageData(W, H)
+    sea: '#1c8c9e', wave: '#37a9b4', shallow: '#4cc3bf', foam: '#effff6', sand: '#f7dfa0', grain: '#e4c17c',
+    grass: '#6cb64a', tuft: '#4f9a3f', blade: '#8fd062', shade: '#3f8038', pitch: '#93d160', stripe: '#83c353',
+    curb: '#f3e6c4', road: '#8d8794', lane: '#e2a066', edge: '#b4603c', foot: '#d98d58',
+    roof: '#d8572f', course: '#b9432b', ridge: '#f58a55', line: '#5a1f26', plinth: '#9c4630', window: '#27406f',
+    hot: '#2b56c4', hotCourse: '#2146a5', hotRidge: '#ffffff', hotLine: '#14235e',
+    puddle: '#6fa9c4', glint: '#d8f0f6',
+  }).map(([k, v]) => [k, graded(rgb(v), k)]))
+  const WALLS = ['#f7c948', '#8fc7e8', '#f4a6b0', '#fbf3dc'].map((c) => graded(rgb(c)))      // the painted houses of Fontainhas
+  const dark = sky.phase === 'night', LIT = Object.assign([255, 214, 92], { day: [255, 214, 92] }), OFF = graded([24, 32, 62])
+  const chance = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n) }
+  const img = new ImageData(W, H), px = img.data
   const rim = (m, i) => !m(i - 1) || !m(i + 1) || !m(i - W) || !m(i + W)
-  for (let i = 0; i < W * H; i++) {
-    const x = i % W, y = (i / W) | 0, noise = ((x * 374761 + y * 668265) ^ (x * y * 31)) % 97
-    let c = x % 6 === 0 && y % 6 === 0 ? C.dot : C.sea
-    if (land(i)) {
-      c = noise === 0 ? C.speck : C.land
-      if (green(i)) c = Math.abs(noise) < 9 && (x + y) % 2 ? C.tree : C.green
-      if (water(i)) c = C.water
-      if (foot(i)) c = C.foot
-      if (laneEdge(i) || roadEdge(i)) c = C.edge
-      if (lane(i) || road(i)) c = C.road
-      if (built(i - W * 2) || built(i - W * 3)) c = C.wall
-      if (ah8(i - W * 3) || ah8(i - W * 4)) c = C.hotWall
-      if (built(i)) c = rim(built, i) ? C.line : C.roof
-      if (ah8(i)) c = rim(ah8, i) ? C.hotLine : C.hot
-    }
-    if (shore(i)) c = C.shore
-    img.data.set([...c, 255], i * 4)
+  /** How far each spot is below a roof, if it is on a wall that faces the viewer. Worked out once, from the top down. */
+  const below = (m, tall) => {
+    const far = new Uint8Array(W * H)
+    for (let i = W; i < W * H; i++) { const k = m(i - W) ? 1 : far[i - W] && far[i - W] + 1; far[i] = k > tall ? 0 : k }
+    return far
   }
+  const under = below(built, 11), underAh8 = below(ah8, 14)
+  // After dark some windows are lit. AH8's all are while he is in, and none while he is out.
+  const wall = (k, tall, x, paint, lamp) => k === 1 ? C.line : k === tall ? C.shade : k === tall - 1 ? C.plinth : k > 2 && k < tall - 2 && x % 6 < 2 ? lamp ? LIT : C.window : paint
+  const homely = { night: .5, dawn: .15, sunset: .3 }[sky.phase] ?? 0
+  const lamps = []
+  if (dark) for (let gy = 0; gy * 44 < H; gy++) for (let gx = 0; gx * 44 < W; gx++) {
+    search: for (let y = gy * 44; y < Math.min(H, gy * 44 + 44); y += 2) for (let x = gx * 44; x < Math.min(W, gx * 44 + 44); x += 2) {
+      const i = y * W + x
+      if ((roadEdge(i) || laneEdge(i)) && !road(i) && !lane(i) && !built(i) && !under[i] && !underAh8[i] && land(i)) { lamps.push([x, y]); break search }
+    }
+  }
+  const light = dark ? new Float32Array(W * H) : null
+  const shine = (x, y, far, power) => {
+    for (let b = Math.max(0, y - far); b < Math.min(H, y + far); b++) for (let a = Math.max(0, x - far); a < Math.min(W, x + far); a++) {
+      const n = power * (1 - Math.hypot(a - x, b - y) / far)
+      if (n > light[b * W + a]) light[b * W + a] = Math.ceil(n * 4) / 4 * power         // four steps of light, not a smooth blur
+    }
+  }
+  if (dark) for (const [x, y] of lamps) shine(x, y, 15, .6)
+  if (dark && sky.lit) for (let i = 0; i < W * H; i += 5) if (underAh8[i] === 11) shine(i % W, (i / W | 0) + 4, 16, .8)
+  const put = (i, c) => {
+    const n = light ? light[i] : 0
+    for (let k = 0; k < 3; k++) px[i * 4 + k] = n && c.day ? c[k] + (c.day[k] * WARM[k] - c[k]) * n : c[k]
+    px[i * 4 + 3] = 255
+  }
+  /** Rain collects in the same hollows each time. */
+  const puddle = (x, y, often) => {
+    const gy = (y / 8) | 0; x += Math.floor(chance(gy, 7) * 13)
+    const gx = (x / 13) | 0
+    if (chance(gx + 3, gy + 5) > often) return 0
+    const n = ((x - gx * 13 - 6) / (3 + chance(gy, gx) * 3)) ** 2 + ((y - gy * 8 - 4) / 2.2) ** 2
+    return n < 1 ? (y - gy * 8 === 2 || (x + y) % 7 === 0 && n < .3 ? C.glint : C.puddle) : 0
+  }
+  for (let i = 0; i < W * H; i++) {
+    const x = i % W, y = (i / W) | 0, odd = (y >> 3) & 1
+    let c = shallow(i) ? C.shallow : C.sea
+    // The waves thin out towards the edge of the map, so it has no visible end.
+    if ((y % 8 === 0 && (x + odd * 11) % 22 < 5 || y % 8 === 1 && (x + odd * 11 + 1) % 22 < 1) && Math.min(x, y, W - x, H - y) > 90 * chance((x + odd * 11) / 22 | 0, y >> 3)) c = C.wave
+    if (foam(i)) c = C.foam
+    if (beach(i)) c = (x * 7 + y * 13) % 29 === 0 ? C.grain : C.sand
+    if (land(i) && !beach(i)) {
+      // The same small tufts over and over, as on an old game's map.
+      const tx = (x + odd * 6) % 12, ty = y % 8
+      c = ty === 3 && (tx === 2 || tx === 4) || ty === 4 && tx === 3 ? C.tuft : ty === 6 && tx === 9 ? C.blade : C.grass
+      if (green(i)) c = rim(green, i) ? C.foam : (x + y) % 16 < 8 ? C.pitch : C.stripe
+      if (water(i)) c = C.shallow
+      if (foot(i)) c = C.foot
+    }
+    if (land(i)) {
+      if (laneEdge(i)) c = C.edge
+      if (roadEdge(i)) c = C.curb
+      if (lane(i)) c = (x * 5 + y * 11) % 37 === 0 ? C.edge : C.lane
+      if (road(i)) c = C.road
+      if (sky.rain && (lane(i) || road(i) || green(i))) c = puddle(x, y, green(i) && !lane(i) && !road(i) ? .13 : .5) || c
+      const k = under[i], h = underAh8[i]
+      if (k) c = wall(k, 11, x, WALLS[Math.min(3, Math.floor(number[(i - W * (k + 2)) * 4] / 60))], homely && chance((x / 6) | 0, y - k) < homely)
+      if (h) c = dark && !sky.lit && h > 2 && h < 12 && x % 6 < 2 ? OFF : wall(h, 14, x, WALLS[0], homely && sky.lit)
+      const course = y % 4 === 0 || (x + (y >> 2 & 1) * 2) % 4 === 0 && y % 4 === 1
+      if (built(i)) c = rim(built, i) ? C.line : !built(i - W * 2) ? C.ridge : course ? C.course : C.roof
+      if (ah8(i)) c = rim(ah8, i) ? C.hotLine : !ah8(i - W * 2) || !ah8(i + W * 2) || !ah8(i - 2) || !ah8(i + 2) ? C.hotRidge : course ? C.hotCourse : C.hot
+    }
+    put(i, c)
+  }
+  // Trees, flowers and boats, only where nothing real is in the way.
+  const paint = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [k, graded(rgb(v))]))
+  const stamp = (rows, x, y) => rows.forEach((row, dy) => [...row].forEach((ch, dx) => {
+    const c = paint[ch], px = x + dx - (row.length >> 1), py = y + dy - rows.length + 1
+    if (c && px >= 0 && py >= 0 && px < W && py < H) put(py * W + px, c)
+  }))
+  const busy = (i) => !land(i) || beach(i) || green(i) || roadEdge(i) || laneEdge(i) || foot(i) || built(i) || ah8(i) || under[i] || underAh8[i]
+  const free = (x, y, w, h) => { for (let b = 0; b <= h; b += 2) for (let a = -w; a <= w; a += 2) if (x + a < 0 || x + a >= W || y - b < 0 || busy((y - b) * W + x + a)) return false; return true }
+  for (let gy = 1; gy * 9 < H; gy++) for (let gx = 1; gx * 11 < W; gx++) {
+    const x = gx * 11 + (gy & 1) * 5, y = gy * 9, luck = chance(gx, gy), grove = Math.sin(gx * .55 + 1) * Math.cos(gy * .43) + Math.sin(gx * .21 - gy * .3)
+    if (luck < .28 + grove * .3 && free(x, y, 6, 13)) stamp(chance(gy, gx) < .45 ? PALM : TREE, x, y)
+    else if (luck > .93 && free(x, y, 4, 6)) stamp(FLOWERS, x, y)
+  }
+  for (let gy = 1; gy * 90 < H; gy++) for (let gx = 0; gx * 120 < W; gx++) {
+    const x = gx * 120 + 40 + Math.floor(chance(gx, gy) * 50), y = gy * 90 + Math.floor(chance(gy, gx) * 40), i = y * W + x
+    if (chance(gx + 9, gy) < .4 && x < W - 14 && y < H && ![0, -14, 14, -W * 12].some((d) => foam(i + d) || land(i + d))) stamp(BOAT, x, y)
+  }
+  for (const [x, y] of lamps) for (let k = 0; k < 8; k++) if (y - k >= 0) img.data.set(k > 5 ? [255, 240, 170, 255] : [38, 30, 52, 255], ((y - k) * W + x) * 4)
   const map = $('map'); map.width = W; map.height = H
   map.getContext('2d').putImageData(img, 0, 0)
+  screen_.style.background = `rgb(${C.sea.map(Math.round)})`
+  drawn = sky.phase + sky.rain + (dark && sky.lit)
+  if (place.HOME) drawTower(place.HOME)
+}
+let drawn = ''
+/** Draws the map again if the light, the rain or his window has changed. */
+function lookUp() {
+  sky.phase = phaseAt(Date.now())
+  if (drawn !== sky.phase + sky.rain + (sky.phase === 'night' && sky.lit)) drawMap()
 }
 
 /* ---------- Camera ---------- */
@@ -103,7 +199,7 @@ const place = Object.fromEntries(CAMPUS.places.map((p) => [p.text, { ...p, px: p
 const AH8 = place.AH8
 const cam = { x: AH8.px, y: AH8.py, z: 2 }
 let spots = [], job = 0
-const minZoom = () => Math.max(.4, Math.min(screen_.clientWidth / W, screen_.clientHeight / H))
+const minZoom = () => Math.max(.32, Math.min(screen_.clientWidth / W, screen_.clientHeight / H))
 const screen_ = $('screen')
 const MAX_ZOOM = 4, clampZoom = (z) => Math.max(minZoom(), Math.min(MAX_ZOOM, z))
 let queued = 0, drawnZoom = 0
@@ -115,7 +211,7 @@ function drawCam() {
   const sharp = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio
   $('world').style.transform = `translate3d(${sharp(screen_.clientWidth / 2 - cam.x * cam.z)}px, ${sharp(screen_.clientHeight / 2 - cam.y * cam.z)}px, 0)`
   const zoomed = drawnZoom !== cam.z                      // the pins move with the map, so they only need placing after a zoom
-  if (zoomed) { $('map').style.transform = `scale(${cam.z})`; $('pins').classList.toggle('far', cam.z < 1.4); drawnZoom = cam.z }
+  if (zoomed) { $('map').style.transform = `scale(${cam.z})`; $('pins').classList.toggle('far', cam.z < 1.2); drawnZoom = cam.z }
   for (const s of spots) if (zoomed || s === him || s === me) s.el.style.translate = `${s.px * cam.z}px ${s.py * cam.z}px`
   drawFx()
 }
@@ -154,11 +250,12 @@ function zoomAt(z, x, y) {
 const zoomBy = (k, x = 0, y = 0) => { const from = cam.z, to = clampZoom(cam.z * k); return animate(280, (t) => zoomAt(from * (to / from) ** (1 - (1 - t) ** 3), x, y)) }
 
 /* ---------- Pins ---------- */
-const COLOURS = { bed: ['#ff6f5e', '#ffc4b8'], food: ['#52d98c', '#b9f7d3'], ball: ['#ffb95a', '#ffe3b3'], book: ['#b9c4e6', '#ffffff'], home: ['#00e1ff', '#c8f9ff'] }
+const COLOURS = { bed: ['#ff6fa5', '#ffd0e0'], food: ['#ffae2b', '#ffe3a1'], ball: ['#5fd6cb', '#d3fff6'], book: ['#e9f1ff', '#ffffff'], home: ['#7fb4ff', '#dcebff'] }
 const him = { px: AH8.px, py: AH8.py, kind: 'him', el: Object.assign(document.createElement('div'), { className: 'pin him' }) }
 /** The friend's own dot, only on their own screen. */
 const me = { px: 0, py: 0, kind: 'me', el: Object.assign(document.createElement('div'), { className: 'pin me', hidden: true }) }
 function buildPins() {
+  endScene()                                             // it stands among the pins
   spots = Object.values(place).map((p, i) => {
     const pin = p.kind !== 'label'
     const el = document.createElement(pin ? 'button' : 'div')
@@ -170,9 +267,10 @@ function buildPins() {
     } else el.textContent = p.text
     return { ...p, el }
   })
+  spots.push(...catPins())
   him.el.replaceChildren()
   const face = coin('#ffed38', '#ffffff', []); face.style.width = face.style.height = '68px'
-  him.el.append(face, Object.assign(document.createElement('i'), { className: 'sprite mini' }))
+  him.el.append(face, Object.assign(document.createElement('i'), { className: 'sprite mini' }), umbrella())
   me.el.replaceChildren(coin('#00e1ff', '#ffffff', []), Object.assign(document.createElement('span'), { textContent: 'YOU' }))
   me.el.firstChild.style.width = me.el.firstChild.style.height = '34px'
   spots.push(him, me)
@@ -211,8 +309,8 @@ function describe(d) {
 }
 /** The same little building for every home, drawn only after the tracker sends the spot. */
 function drawTower({ px, py }) {
-  const g = $('map').getContext('2d'), x = Math.round(px) - 20, y = Math.round(py) - 20
-  for (const [c, a, b, w, h] of [['#1b1f74', 0, 4, 40, 40], ['#00e1ff', 0, 0, 40, 40], ['#454ec4', 1, 1, 38, 38], ['#00e1ff', 13, 13, 14, 14], ['#1b1f74', 14, 14, 12, 12]]) { g.fillStyle = c; g.fillRect(x + a, y + b, w, h) }
+  const g = $('map').getContext('2d'), x = Math.round(px) - 20, y = Math.round(py) - 20, big = (v) => Math.round(v * 1.25) - 5
+  for (const [c, a, b, w, h] of [['#5a1f26', 0, 0, 40, 41], ['#f7c948', 1, 40, 38, 8], ['#9c4630', 1, 47, 38, 1], ['#d8572f', 1, 1, 38, 38], ['#f58a55', 1, 1, 38, 2], ['#5a1f26', 13, 13, 14, 14], ['#8fc7e8', 14, 14, 12, 5], ['#6cb64a', 14, 19, 12, 7]]) { g.fillStyle = `rgb(${graded(rgb(c)).map(Math.round)})`; g.fillRect(x + big(a), y + big(b), big(a + w) - big(a), big(b + h) - big(b)) }
 }
 /** Turns a position into a spot on the drawn map. */
 function onMap({ lat, lon }) {
@@ -226,6 +324,7 @@ function moveHim(to) {
   if (him.el.hidden || !to || !him.shown) return
   const from = { px: him.px, py: him.py }, mine = him.walk = (him.walk ?? 0) + 1
   if (Math.hypot(to.px - from.px, to.py - from.py) < 2) return
+  endScene()
   if (Math.hypot(cam.x - from.px, cam.y - from.py) < 60) glide({ x: to.px, y: to.py - 30 }, 1200)
   let start = 0
   const step = (now) => {
@@ -243,7 +342,6 @@ function setHome(home) {
   if (home) place.HOME = { text: 'HOME', kind: 'home', ...onMap(home) }
   else delete place.HOME
   drawMap()
-  if (home) drawTower(place.HOME)
   buildPins(); applyCam()
 }
 const keyOf = (d) => d.state + (d.place ?? '')
@@ -267,11 +365,12 @@ function showPlainly(s) {
   him.el.hidden = !spot; him.shown = !!spot; him.walk = (him.walk ?? 0) + 1
   spots.forEach((p) => p.el.classList.toggle('here', !!s.at && p.kind !== 'label' && p.text === s.at))
   if (spot) Object.assign(him, spot)
+  sky.lit = data.state === 'at_ah8'; lookUp(); him.el.classList.toggle('outside', OUTSIDE.includes(s.scene))
   applyCam()
 }
 /** New sighting: the banner drops, the map pulls back to search, then closes in. No position is shown unless it is public. */
 async function show() {
-  const mine = ++run, s = describe(data), old = () => mine !== run
+  endScene(); const mine = ++run, s = describe(data), old = () => mine !== run
   if (!calm) {
     him.el.hidden = true
     banner(''); await wait(30); if (old()) return
@@ -282,7 +381,7 @@ async function show() {
   }
   showPlainly(s)
   const found = !him.el.hidden, target = found ? him : AH8
-  await glide({ x: target.px, y: target.py + (guided ? 14 : found ? -30 : 0), z: found ? 2 : 1 }, 900); if (old()) return
+  await glide({ x: target.px, y: target.py + (guided ? 14 : 0), z: found ? 2 : 1 }, 900); if (old()) return
   banner(s.found); inStep()
 }
 
@@ -297,38 +396,39 @@ function glitch() {
 function drawFx() {
   const w = fx.width, h = fx.height
   fg.clearRect(0, 0, w, h)
+  if (sky.rain && !calm) drawRain(fg, w, h, tick, sky.storm)
   if (!him.el.hidden && !calm) {
     const left = screen_.clientWidth / 2 + (him.px - cam.x) * cam.z, top = screen_.clientHeight / 2 + (him.py - cam.y) * cam.z, x = Math.round(left / 3), y = Math.round(top / 3)
     fx.style.transform = `translate(${left - x * 3}px, ${top - y * 3}px)`     // between its big pixels, so the rings stay exactly on him
     for (const phase of [0, 12]) {
       const r = 9 + ((tick + phase) % 24) * 1.6
-      fg.fillStyle = `rgba(255,237,56,${(1 - r / 48).toFixed(2)})`
+      fg.fillStyle = `rgba(255,255,255,${(1 - r / 48).toFixed(2)})`
       for (let a = 0; a < 6.283; a += 1 / r) fg.fillRect(Math.round(x + r * Math.cos(a)), Math.round(y + r * Math.sin(a)), 1, 1)
     }
   }
   if (performance.now() < glitchUntil) for (let i = 0; i < 16; i++) {
-    fg.fillStyle = ['#ff07e8', '#00e1ff', '#0c0c65', '#ffed38', '#0b0f33'][i % 5] + '99'
+    fg.fillStyle = ['#f0509a', '#4cc3bf', '#1f3f93', '#ffd24a', '#fffaf0'][i % 5] + '99'
     fg.fillRect(Math.random() * w - 20, Math.random() * h, 12 + Math.random() * w * .4, 1 + Math.random() * 5)
   }
 }
 const RADAR = Object.assign(document.createElement('canvas'), { width: 48, height: 48 })
 {
   const g = RADAR.getContext('2d'), c = 23.5, dot = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1) }
-  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (Math.hypot(x - c, y - c) < 23) dot(x, y, '#0b0f33d0')
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (Math.hypot(x - c, y - c) < 23) dot(x, y, '#1f3f93e6')
   // The rings are a basketball's seams.
-  for (let a = 0; a < 6.283; a += .035) dot(c + 23 * Math.cos(a), c + 23 * Math.sin(a), '#9be4fa')
+  for (let a = 0; a < 6.283; a += .035) dot(c + 23 * Math.cos(a), c + 23 * Math.sin(a), '#fffaf0')
   for (let t = -22; t <= 22; t++) {
-    dot(c + t, c, '#5f8fd0'); dot(c, c + t, '#5f8fd0')
+    dot(c + t, c, '#7fa6ec'); dot(c, c + t, '#7fa6ec')
     const bow = 20 - Math.sqrt(Math.max(0, 23 * 23 - t * t)) * .55
-    if (Math.hypot(bow, t) < 23) { dot(c - bow, c + t, '#5f8fd0'); dot(c + bow, c + t, '#5f8fd0') }
+    if (Math.hypot(bow, t) < 23) { dot(c - bow, c + t, '#7fa6ec'); dot(c + bow, c + t, '#7fa6ec') }
   }
 }
 function drawRadar() {
   const g = $('radar').getContext('2d'), c = 23.5, dot = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1) }
   g.clearRect(0, 0, 48, 48); g.drawImage(RADAR, 0, 0)
-  if (!calm) for (let r = 0; r < 22; r++) dot(c + r * Math.cos(tick * .16), c + r * Math.sin(tick * .16), '#52d98c')
+  if (!calm) for (let r = 0; r < 22; r++) dot(c + r * Math.cos(tick * .16), c + r * Math.sin(tick * .16), '#ffd24a')
   if (!him.el.hidden) {
-    const dx = (him.px - AH8.px) / 26, dy = (him.py - AH8.py) / 26, k = Math.min(1, 20 / (Math.hypot(dx, dy) || 1))
+    const dx = (him.px - AH8.px) / 32, dy = (him.py - AH8.py) / 32, k = Math.min(1, 20 / (Math.hypot(dx, dy) || 1))
     g.fillStyle = '#ffed38'; g.fillRect(Math.round(c + dx * k) - 1, Math.round(c + dy * k) - 1, 3, 3)
   }
 }
@@ -551,9 +651,10 @@ function whereChanged(now) {
 }
 let toasting = 0
 /** A short line above the keys, because they only have icons. */
-function toast(text) {
+function toast(text, ms = 2200, high = false) {
+  $('toast').classList.toggle('high', high)
   clearTimeout(toasting); $('toast').hidden = true; $('toast').textContent = text; void $('toast').offsetWidth; $('toast').hidden = false
-  toasting = setTimeout(() => { $('toast').hidden = true }, 2200)
+  toasting = setTimeout(() => { $('toast').hidden = true }, ms)
 }
 let closeAsk = () => {}
 /** The Android app's note while it watches with the app closed. Only the person can hide it, in the phone's settings. */
@@ -627,7 +728,7 @@ async function load() {
   } catch { return 'offline' }
 }
 function askPasscode(message = '') {
-  endMeet(); closeAsk(); if (guided) localStorage.setItem('toured', 1)
+  endScene(); endMeet(); closeAsk(); closeCard(); if (guided) localStorage.setItem('toured', 1)
   endGuide(); run++; job++; data = null; setHome(); banner(''); him.el.hidden = true
   localStorage.removeItem('passcode'); APP?.passcode?.(''); clearInterval(tour); stop = -1; $('demo').hidden = true
   $('headline').textContent = 'Is Bro in AH8?'; $('lcd-label').textContent = 'Last seen'; $('lcd').textContent = '--:--'
@@ -667,11 +768,12 @@ async function boot() {
   state = keyOf(data)
   show()
   if (guided) guide(); else if (stop >= 0) startTour()
+  checkWeather()
 }
 /** A new status plays the sighting. The same one only refreshes the clock and moves him along. */
 function update() {
   const s = describe(data), spot = spotFor(data, s)
-  if (keyOf(data) !== state) { state = keyOf(data); show().then(checkNear); return }
+  if (keyOf(data) !== state) { state = keyOf(data); if (data.state === 'at_ah8') tune('ah8'); show().then(checkNear); return }
   if ($('headline').textContent !== s.head) return       // the sighting is still playing
   $('lcd-label').textContent = s.label; $('lcd').textContent = s.lcd
   checkNear()
@@ -695,21 +797,12 @@ $('gate').addEventListener('submit', (e) => {
 })
 
 /* ---------- Controls ---------- */
-document.querySelectorAll('[data-kind]').forEach((b) => {
-  b.append(drawIcon(ICONS[b.dataset.kind], 3))
-  b.onclick = () => {
-    const on = b.getAttribute('aria-pressed') !== 'true'
-    b.setAttribute('aria-pressed', on)
-    spots.forEach((s) => { if (s.kind === b.dataset.kind) s.el.hidden = !on })
-    toast(`${b.dataset.kind === 'food' ? 'Food' : 'Sports'} places ${on ? 'shown' : 'hidden'}`)
-  }
-})
 function openCam(on) { $('cam').hidden = !on; inStep(); $('find').setAttribute('aria-expanded', on) }
 $('cam').onclick = () => { openCam(false); $('find').focus() }
 $('find').onclick = () => { if ($('cam').hidden && data) anotherScene(describe(data).scene); openCam($('cam').hidden && !!data); const t = him.el.hidden ? AH8 : him; glide({ x: t.px, y: t.py, z: 2 }, 500) }
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { openCam(false); endMeet(); closeAsk(); if (!$('tip').hidden) askPasscode() }
-  if (!$('meet').hidden || !$('ask').hidden) return
+  if (e.key === 'Escape') { openCam(false); endMeet(); closeAsk(); closeCard(); if (!$('tip').hidden) askPasscode() }
+  if (!$('meet').hidden || !$('ask').hidden || !$('card').hidden) return
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return
   const step = 60 / cam.z
   const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key]
@@ -769,8 +862,10 @@ screen_.addEventListener('wheel', (e) => {
 }, { passive: false })
 new ResizeObserver(() => { fx.width = Math.ceil(screen_.clientWidth / 3); fx.height = Math.ceil(screen_.clientHeight / 3); applyCam() }).observe(screen_)
 
-drawMap(); buildPins(); applyCam(); frame()
+lookUp(); buildPins(); applyCam(); frame()
 setInterval(frame, 90)
+setInterval(() => { if (!document.hidden) lookUp() }, 60000); setInterval(checkWeather, 900000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { lookUp(); checkWeather() } })
 if (localStorage.getItem('phone') === 'needed') localStorage.removeItem('phone')   // left by an older version, which sent this phone to his setup
 async function begin() {
   const passcode = localStorage.getItem('passcode')

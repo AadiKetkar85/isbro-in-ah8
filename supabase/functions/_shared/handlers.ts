@@ -126,13 +126,20 @@ async function groupView(s: State, store: Store, config: Config) {
   }
 }
 
+/** His report card for the group: only while he shares it, and never in Ghost mode. */
+async function cardView(s: State, store: Store, now: number) {
+  if (s.ghost || !s.showCard) return { card: null }
+  const { total_s: _, ...card } = statsOf(await store.visits(1000), now)
+  return { card }
+}
+
 const LONGEST_GHOST_S = 7 * 86400
 function parseChange(body: string, now: number): HisChange | null {
   let m: Record<string, unknown>
   try { m = JSON.parse(body) } catch { return null }
   if (m === null || typeof m !== 'object') return null
   if (m.what === 'show' || m.what === 'delete') return { what: m.what }
-  if (m.what === 'home' && typeof m.yes === 'boolean') return { what: 'home', yes: m.yes }
+  if ((m.what === 'home' || m.what === 'card') && typeof m.yes === 'boolean') return { what: m.what, yes: m.yes }
   if (m.what === 'ghost' && (m.until === null || (Number.isInteger(m.until) && (m.until as number) > now && (m.until as number) <= now + LONGEST_GHOST_S))) {
     return { what: 'ghost', until: m.until as number | null }
   }
@@ -152,7 +159,7 @@ async function handleHis(req: Request, code: string, config: Config, deps: Deps)
   const s = await current(store, now)
   return json({
     group: await groupView(s, store, config), place_name: s.hotspot && HOTSPOTS[s.hotspot]?.name,
-    ghost: s.ghost, ghost_until: s.ghostUntil, show_home: s.showHome, seen_at: s.seenAt,
+    ghost: s.ghost, ghost_until: s.ghostUntil, show_home: s.showHome, show_card: s.showCard, seen_at: s.seenAt,
     stats: statsOf(await store.visits(1000), now), passcode: config.passcode,
   }, 200, CORS)
 }
@@ -172,8 +179,8 @@ export async function handleStatus(req: Request, deps: Deps): Promise<Response> 
     if (!(await same(req.headers.get('x-passcode') ?? '', passcode))) {
       return json({ error: 'passcode' }, 401, CORS)
     }
-    const store = deps.store()
-    return json(await groupView(await current(store, deps.now()), store, config), 200, CORS)
+    const store = deps.store(), now = deps.now(), s = await current(store, now)
+    return json(new URL(req.url).searchParams.has('card') ? await cardView(s, store, now) : await groupView(s, store, config), 200, CORS)
   } catch {
     console.error('status failed: check the function secrets and database')
     return json({ error: 'server' }, 500, CORS)

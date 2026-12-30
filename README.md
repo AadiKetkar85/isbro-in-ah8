@@ -6,6 +6,12 @@ A pixel-art tracker that answers one question for a group of friends: is our fri
 
 It has a live map, a tiny sidekick who acts out whatever he is doing, an Android widget, and notifications with jokes when he arrives or leaves.
 
+- **The map follows the real sky.** Day, sunset, night and monsoon rain, with the weather from Open-Meteo.
+- **The campus cats live at their hostels.** Tap them. Tap Diana at your own risk.
+- **Curie gets hungry.** If he stays in one place for over an hour, she may eat him. She always spits him out.
+- **His report card.** Nights, streaks and badges, shown only if he turns it on himself.
+- **Sound**, off until you turn it on.
+
 ## Only track someone who said yes
 
 This is for a friend who knows about it, agreed to it and can stop it. Tracking someone without their consent is wrong, and in many places illegal. So these are part of the app, and should stay in any copy of it:
@@ -38,6 +44,7 @@ Open http://localhost:8787 and use the passcode `demo-passcode`. His own page is
 | `supabase/functions/status` | Tells people with the group passcode where he is, and gives him his switches |
 | `web/` | The map, his setup and his own page. Plain HTML, CSS and JavaScript |
 | `android/` | The same pages in an app, plus the widget and the notifications |
+| `art/` | Python scripts that draw the sprites. They need Pillow and numpy |
 
 ## Set up your own
 
@@ -79,6 +86,8 @@ On an iPhone, friends add the website to the home screen instead. The widget and
 ## Licences
 
 - **Code:** MIT, see [LICENSE](LICENSE).
-- **Characters and animations** (`web/sprites`, `android/fun` and the icons): drawings of a real friend. They are not under the MIT licence. Please draw your own for your own group.
+- **Characters and animations** (`web/sprites`, `android/fun`, `art/*.png` and the icons): drawings of a real friend. They are not under the MIT licence. Please draw your own for your own group.
 - **Map data:** © OpenStreetMap contributors, under the [ODbL](https://www.openstreetmap.org/copyright). Keep the credit on the map.
+- **Cats:** drawn for this app after the real ones on [CAT-ALOGUE](https://sumedh-bits.github.io/cat-alogue/). Keep the credit on the map.
+- **Weather:** [Open-Meteo](https://open-meteo.com). Keep the credit on the map.
 - **Fonts:** Bitcount and Zen Dots. Their licences are next to them.

@@ -31,7 +31,7 @@ function verdict({ nights, streak, visits }) {
 const clock = (s) => new Date(s * 1000).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 
 function draw() {
-  const { ghost, ghost_until, seen_at, show_home, stats: s, group } = data, [text, scene] = seen(data)
+  const { ghost, ghost_until, seen_at, show_home, show_card, stats: s, group } = data, [text, scene] = seen(data)
   $('shut').hidden = true; $('mine').hidden = false
   $('pic').style.backgroundImage = `url(sprites/${scene}.png)`; $('pic').style.setProperty('--time', 8 / SPRITES[scene] + 's')
   if ($('now').textContent !== text) $('now').textContent = text
@@ -44,6 +44,7 @@ function draw() {
     .flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b] }))
   $('line').textContent = verdict(s)
   $('home').setAttribute('aria-pressed', show_home)
+  $('card').hidden = show_card === undefined; $('card').setAttribute('aria-pressed', !!show_card)
 }
 function shut(head, text, form = false) {
   data = null; $('mine').hidden = true; $('shut').hidden = false
@@ -82,6 +83,7 @@ document.querySelectorAll('[data-hide]').forEach((b) => {
 })
 $('show').onclick = () => change({ what: 'show' }, 'The group can see you again')
 $('home').onclick = () => { const yes = !data.show_home; change({ what: 'home', yes }, yes ? 'Your building is on the map' : 'Your building is hidden') }
+$('card').onclick = () => { const yes = !data.show_card; change({ what: 'card', yes }, yes ? 'The group can see your card' : 'Your card is hidden') }
 const sure = (on) => { $('sure').hidden = !on; $('delete').hidden = on; if (on) $('sure').scrollIntoView({ block: 'end' }) }
 $('delete').onclick = () => sure(true); $('sure-no').onclick = () => sure(false)
 $('sure-yes').onclick = async () => { await change({ what: 'delete' }, 'Your history is deleted'); sure(false) }
